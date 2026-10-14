@@ -47,6 +47,19 @@ A `secrets` service in the VRCNext Bridge, backed by the freedesktop Secret Serv
 GNOME Keyring), would keep the secret out of the page entirely — the plugin would ask for a
 *code* and never see the seed. Until that exists, the warning above stands.
 
+## Broken avatars keep their space
+
+When an avatar picture fails to load — a cache entry lost to an unclean shutdown, a deleted
+file, a 404 — VRCNext hides the image. The card then shrinks to its padding, and the status dot
+and nameplate frame float over the neighbouring cards; in the collapsed sidebar, where a card is
+nothing but its avatar, the row disappears outright. This keeps the box, so the layout holds.
+
+It is one stylesheet rather than a script. Replacing the broken image with the initial-letter
+placeholder an account with no picture gets would mean calling into VRCNext's own code, which
+the [source policy](source-policy.md) forbids, and watching a thousand friend cards for broken
+images is a lot of work for something cosmetic. The trade is that the slot stays empty instead
+of showing the person's initial.
+
 ## Permissions
 
 `host:actions` and `host:events`, each narrowed to an exact list in `plugin.json`:
