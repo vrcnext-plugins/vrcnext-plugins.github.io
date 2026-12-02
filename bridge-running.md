@@ -161,12 +161,14 @@ socket says nothing about whether an overlay is listening. Reporting `up` would 
 as a fact.
 
 **The Plugin System page shows "Not detected" and "Page origin: file://"** — VRCNext on Windows
-serves its page from `file://`, so the browser sends `Origin: null` even though the page reports
-its origin as `file://`. Bridges before 0.6.4 refused that everywhere, and plugin system 0.9.2
-looked for the string `null` and so never tried the socket; update the bridge (0.6.4) and the
-plugin system (0.9.3), which then probe and pair over the socket. Do not add `--allow-origin null`: it would make every sandboxed frame on every site a
-trusted origin — CORS answers everywhere and the loopback page's rate-limit bucket — where 0.6.4
-admits `null` to the socket alone.
+serves its page from `file://`, so its fetches send `Origin: null`, while WebView2 sends
+`Origin: file://` on the socket handshake. Bridges before 0.6.4 refused `null` everywhere, 0.6.4
+refused the socket's `file://` (logged as `refused request from origin "file://"`), and plugin
+system 0.9.2 never tried the socket; update the bridge (0.6.5) and the plugin system (0.9.3),
+which then probe and pair over the socket. `--allow-origin null` and `--allow-origin file://` are
+refused at startup: they would make every sandboxed frame or local file a trusted origin — CORS
+answers everywhere and the loopback page's rate-limit bucket — where the bridge admits both to
+the socket alone.
 
 **Notifications work from `curl` but not from a plugin** — a CORS refusal. The bridge logs
 `refused request from origin …` with the origin it saw. VRCNext's page origin should be a loopback

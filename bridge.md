@@ -365,14 +365,18 @@ What is done about it:
   a `ws://127.0.0.1` handshake from any page, with no preflight. The origin allowlist therefore
   runs in front of the upgrade, and a bad origin is answered 403 before a frame is read. The
   pairing token is checked in the first frame, since a browser cannot set headers on an upgrade.
-- **`Origin: null` reaches the socket and nothing else.** VRCNext on Windows loads its page from
-  `file://`, for which a browser sends `Origin: null` — as it does for every sandboxed iframe,
-  `data:` URL and opaque redirect on any site, so `null` names no one and is never allow-listed.
-  Since 0.6.4 it is admitted on the `GET /v1/ws` upgrade alone, where nothing happens until the
+- **`Origin: null` and `Origin: file://` reach the socket and nothing else.** VRCNext on Windows
+  loads its page from `file://`. Its fetches send `Origin: null` — as every sandboxed iframe,
+  `data:` URL and opaque redirect on any site does, so `null` names no one — while Chromium
+  (WebView2) sends `Origin: file://` on the WebSocket handshake from the same page, and that
+  names every local file. Neither can be allow-listed (`--allow-origin` refuses both); `file://`
+  is matched exactly, so `file://x`, `FILE://` and `file:///` are foreign origins. Since 0.6.4
+  (`file://` since 0.6.5) they are admitted on the `GET /v1/ws` upgrade alone, where nothing happens until the
   first frame presents the pairing token; `/v1/health`, every preflight and the REST surface refuse
   it with 403 and no `Access-Control-Allow-Origin`, token or not. The page therefore probes by
-  opening the socket and closing it before any frame. A wrong token closes the socket
-  `unauthorized` and costs a rate-limit token from a bucket of `null` callers' own, so guessing
+  opening the socket and closing it before any frame; such a probe costs only its upgrade's
+  rate-limit token and is logged at debug, not as a warning. A wrong token closes the socket
+  `unauthorized` and costs a rate-limit token from a bucket of opaque (`null`/`file://`) callers' own, so guessing
   from any site's sandboxed frame is as slow as guessing from anywhere and never slows the page on
   a loopback origin. What this concedes: any page can learn that a bridge is listening (a socket
   that opens), which a loopback port scan reveals anyway.
@@ -424,8 +428,8 @@ What is done about it:
   validation, so sinks never handle an unchecked value.
 - **Rate limited, on every endpoint.** A token bucket, 5/s with a burst of 10 by default, applied
   to health checks and preflights too. Requests a browser makes for some other site (a refused
-  `Origin`, or fetch metadata without one) draw from a separate bucket, and `Origin: null` callers
-  from a third, so a page in another tab
+  `Origin`, or fetch metadata without one) draw from a separate bucket, and `Origin: null` or `file://`
+  callers from a third, so a page in another tab
   cannot starve VRCNext's — `/v1/health` is cheap, but cheap times an unbounded request
   rate is still a busy loop. A runaway `notify` loop is an accident that otherwise needs the user to
   take the headset off.
