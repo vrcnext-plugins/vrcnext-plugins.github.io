@@ -373,7 +373,7 @@ What is done about it:
   is matched exactly, so `file://x`, `FILE://` and `file:///` are foreign origins. Since 0.6.4
   (`file://` since 0.6.5) they are admitted on the `GET /v1/ws` upgrade alone, where nothing happens until the
   first frame presents the pairing token; `/v1/health`, every preflight and the REST surface refuse
-  it with 403 and no `Access-Control-Allow-Origin`, token or not. The page therefore probes by
+  both with 403 and no `Access-Control-Allow-Origin`, token or not. The page therefore probes by
   opening the socket and closing it before any frame; such a probe costs only its upgrade's
   rate-limit token and is logged at debug, not as a warning. A wrong token closes the socket
   `unauthorized` and costs a rate-limit token from a bucket of opaque (`null`/`file://`) callers' own, so guessing

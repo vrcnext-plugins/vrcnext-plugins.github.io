@@ -69,7 +69,10 @@ Windows checkout with `core.autocrlf` signs the same LF bytes the bridge's clone
 bridge's clone holds those committed bytes too: it reads only the clone's own git config, never
 the system's or yours, and writes every file exactly as committed, whatever `.gitattributes` says
 about `eol`, `text`, `ident` or encodings (bridge 0.6.4; earlier bridges on a Windows Git with
-`core.autocrlf=true` refused every plugin as unsigned).
+`core.autocrlf=true` refused every plugin as unsigned). Update checks open the installed clone the
+same way (bridge 0.6.5): the system's and your `http.proxy`, `credential.helper`,
+`url.*.insteadOf` and `http.sslCAInfo` are ignored, while the proxy environment variables
+(`HTTPS_PROXY` and friends) still apply.
 
 **Sign locally.** A signature is worth something because it proves the *key holder* made the
 tree, not merely someone who can push to the repository. That is the case it exists for: an

@@ -170,6 +170,11 @@ refused at startup: they would make every sandboxed frame or local file a truste
 answers everywhere and the loopback page's rate-limit bucket — where the bridge admits both to
 the socket alone.
 
+**Installs work but update checks fail behind a proxy or private CA** — since 0.6.5 update checks,
+like clones, ignore the system's and your git config (`http.proxy`, `credential.helper`,
+`url.*.insteadOf`, `http.sslCAInfo`). Set the proxy through `HTTPS_PROXY`/`HTTP_PROXY`, which still
+apply.
+
 **Notifications work from `curl` but not from a plugin** — a CORS refusal. The bridge logs
 `refused request from origin …` with the origin it saw. VRCNext's page origin should be a loopback
 one; if yours is not, add it with `--allow-origin`.
