@@ -73,7 +73,7 @@ DNS name that re-points at this machine or its network is refused too, with an e
 `not_public`. It follows no redirects and uses no proxy.
 
 The exception is a request naming one class of address in `allowLocal`: `"network"` (RFC 1918,
-CGNAT such as Tailscale's `100.x`, `fc00::/7`), `"computer"` (loopback, unspecified) or
+CGNAT such as Tailscale's `100.x`, `fc00::/7`, the deprecated site-local `fec0::/10`), `"computer"` (loopback, unspecified) or
 `"link-local"` (`169.254.0.0/16` and `fe80::/10`, which hold the cloud metadata address). Such a
 request reaches public addresses and that one class, by name or by literal, and nothing else. The
 refusal says which class it found — `not_public: computer: host (127.0.0.1) …` — so a name that
@@ -85,14 +85,22 @@ after asking the user about that host as that class. The bridge cannot check thi
 the paired page, not which plugin inside the page is asking, so `allowLocal` is the host's word —
 the same trust the bridge already gives the page for every service. What the bridge guarantees is
 that the default stays closed, that opening it is one explicit field narrowed to one class, and
-that each class has its own connection pool. Whatever the class, it still refuses the bridge's own
-port, and refuses `Origin` and `Sec-Fetch-*` headers on such a request: local services often trust
+that each class has its own connection pool. When the address it reaches is on this computer (the
+`computer` class), it refuses the bridge's own port — the port it is actually bound to, also under
+`--listen 127.0.0.1:0` — whatever name the request used. Whatever the class, it refuses `Origin` and `Sec-Fetch-*` headers on such a request: local services often trust
 a loopback `Origin`, or a request with none, as coming from a page they served (the bridge itself
 treats a request with no `Origin` as a local caller). Credential headers and redirects are refused
 or not followed exactly as for any other request. The check that matters is in front of it, in the plugin host, which asks the user about the concrete host before a
 plugin's first request to it and names the direction — *request data from* or *send data to* —
 along with the method, the URL, the headers and the body. A declared host in `plugin.json` is
 the plugin saying where it intends to go, not the user having agreed to it.
+
+When the bridge is not connected, `ctx.http.fetch` falls back to the page's own `fetch`, and none
+of the above is checked there. The class the host asks about is a guess from the name: an address
+literal is placed exactly, but a conventionally local name is placed by convention — a single
+label such as `nas` is asked about as the local network, though it may resolve to this computer.
+And that path has neither the bridge-port refusal nor the `Origin`/`Sec-Fetch-*` rule: the browser
+sets `Origin` itself, to VRCNext's page.
 
 One request, `fetch`, text in and text out: a response that is not valid UTF-8 is refused rather
 than mangled. Bounded at 1 MiB sent, 16 MiB received, 32 headers and 120 seconds; `Host`,
