@@ -252,7 +252,8 @@ host and every installed plugin. Each build:
    --alias:@vrcnext/static-plugins=./build/static-plugins.ts --outfile=<staging>
    --log-level=warning --color=false` with the data directory as working directory, an empty
    environment, captured output and a 60 s deadline.
-4. Writes the theme's `info.json`, then renames the staged bundle and map into place. A failed
+4. Writes the theme's `info.json` with the host's version (its `API_VERSION`, from
+   `host/packages/host/src/api-version.ts`), then renames the staged bundle and map into place. A failed
    build leaves the previous bundle untouched.
 5. Pushes `build {ok, durationMs, plugins, errors}`.
 
@@ -364,6 +365,17 @@ What is done about it:
   a `ws://127.0.0.1` handshake from any page, with no preflight. The origin allowlist therefore
   runs in front of the upgrade, and a bad origin is answered 403 before a frame is read. The
   pairing token is checked in the first frame, since a browser cannot set headers on an upgrade.
+- **`Origin: null` reaches the socket and nothing else.** VRCNext on Windows loads its page from
+  `file://`, for which a browser sends `Origin: null` — as it does for every sandboxed iframe,
+  `data:` URL and opaque redirect on any site, so `null` names no one and is never allow-listed.
+  Since 0.6.4 it is admitted on the `GET /v1/ws` upgrade alone, where nothing happens until the
+  first frame presents the pairing token; `/v1/health`, every preflight and the REST surface refuse
+  it with 403 and no `Access-Control-Allow-Origin`, token or not. The page therefore probes by
+  opening the socket and closing it before any frame. A wrong token closes the socket
+  `unauthorized` and costs a rate-limit token from a bucket of `null` callers' own, so guessing
+  from any site's sandboxed frame is as slow as guessing from anywhere and never slows the page on
+  a loopback origin. What this concedes: any page can learn that a bridge is listening (a socket
+  that opens), which a loopback port scan reveals anyway.
 - **A pairing token, always.** Generated on first run — 32 random bytes, base64url — and stored
   `0600` at `~/.vrcnext-plugins/token`. Every `POST` carries it as `Authorization: Bearer …`, every
   socket presents it in `hello`. Only `GET /v1/health` answers without it. The banner says where it is but never prints it (the banner ends up in the journal);
@@ -412,7 +424,8 @@ What is done about it:
   validation, so sinks never handle an unchecked value.
 - **Rate limited, on every endpoint.** A token bucket, 5/s with a burst of 10 by default, applied
   to health checks and preflights too. Requests a browser makes for some other site (a refused
-  `Origin`, or fetch metadata without one) draw from a separate bucket, so a page in another tab
+  `Origin`, or fetch metadata without one) draw from a separate bucket, and `Origin: null` callers
+  from a third, so a page in another tab
   cannot starve VRCNext's — `/v1/health` is cheap, but cheap times an unbounded request
   rate is still a busy loop. A runaway `notify` loop is an accident that otherwise needs the user to
   take the headset off.

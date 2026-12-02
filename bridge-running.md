@@ -160,6 +160,13 @@ policy refuses (see the [source policy](source-policy.md)). That is the plugin a
 socket says nothing about whether an overlay is listening. Reporting `up` would be a guess dressed
 as a fact.
 
+**The Plugin System page shows "Not detected" and "Page origin: file://"** — VRCNext on Windows
+serves its page from `file://`, so the browser sends `Origin: null`. Bridges before 0.6.4 refused
+that everywhere; update the bridge and the plugin system (0.9.2), which then probe and pair over the
+socket. Do not add `--allow-origin null`: it would make every sandboxed frame on every site a
+trusted origin — CORS answers everywhere and the loopback page's rate-limit bucket — where 0.6.4
+admits `null` to the socket alone.
+
 **Notifications work from `curl` but not from a plugin** — a CORS refusal. The bridge logs
 `refused request from origin …` with the origin it saw. VRCNext's page origin should be a loopback
 one; if yours is not, add it with `--allow-origin`.

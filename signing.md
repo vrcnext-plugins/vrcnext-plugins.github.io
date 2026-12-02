@@ -65,7 +65,11 @@ git commit -am "Sign"
 
 The signer refuses a dirty working tree on purpose — the bytes on your disk would not be the
 bytes anyone else receives. It reads each file from git's objects rather than from disk, so a
-Windows checkout with `core.autocrlf` signs the same LF bytes the bridge's clone receives.
+Windows checkout with `core.autocrlf` signs the same LF bytes the bridge's clone receives. The
+bridge's clone holds those committed bytes too: it reads only the clone's own git config, never
+the system's or yours, and writes every file exactly as committed, whatever `.gitattributes` says
+about `eol`, `text`, `ident` or encodings (bridge 0.6.4; earlier bridges on a Windows Git with
+`core.autocrlf=true` refused every plugin as unsigned).
 
 **Sign locally.** A signature is worth something because it proves the *key holder* made the
 tree, not merely someone who can push to the repository. That is the case it exists for: an
