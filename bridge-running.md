@@ -161,9 +161,10 @@ socket says nothing about whether an overlay is listening. Reporting `up` would 
 as a fact.
 
 **The Plugin System page shows "Not detected" and "Page origin: file://"** — VRCNext on Windows
-serves its page from `file://`, so the browser sends `Origin: null`. Bridges before 0.6.4 refused
-that everywhere; update the bridge and the plugin system (0.9.2), which then probe and pair over the
-socket. Do not add `--allow-origin null`: it would make every sandboxed frame on every site a
+serves its page from `file://`, so the browser sends `Origin: null` even though the page reports
+its origin as `file://`. Bridges before 0.6.4 refused that everywhere, and plugin system 0.9.2
+looked for the string `null` and so never tried the socket; update the bridge (0.6.4) and the
+plugin system (0.9.3), which then probe and pair over the socket. Do not add `--allow-origin null`: it would make every sandboxed frame on every site a
 trusted origin — CORS answers everywhere and the loopback page's rate-limit bucket — where 0.6.4
 admits `null` to the socket alone.
 
