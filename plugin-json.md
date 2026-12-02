@@ -61,6 +61,7 @@ and risk tone the consent modal shows:
 | `host:actions` | high | Send actions to VRCNext on your behalf, limited to the action names listed in plugin.json. Actions act on your real VRChat account. |
 | `host:intercept` | high | Observe and drop every action VRCNext sends to its backend, including its own. |
 | `network` | medium | Make HTTP requests. Each host is asked about before its first request, declared in plugin.json or not. |
+| `network:local` | high | Reach this computer, your local network and your VPN: routers, a NAS, other programs running on this machine, and the cloud metadata address. Websites cannot reach these. Each such host is still asked about, and named as local when it is. |
 | `notifications` | low | Show toasts, confirmation dialogs and desktop notifications. |
 | `native` | medium | Send notifications through the VRCNext Bridge to your VR overlay and desktop. Only the bridge's notification service is reachable. |
 | `osc` | medium | Send and receive OSC avatar parameters through VRCNext. |

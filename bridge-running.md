@@ -164,6 +164,15 @@ as a fact.
 `refused request from origin …` with the origin it saw. VRCNext's page origin should be a loopback
 one; if yours is not, add it with `--allow-origin`.
 
+**A plugin cannot reach a server on your LAN or tailnet (`not_public`)** — the bridge's `outbound`
+refuses every address that is not on the public internet, and a Tailscale name such as
+`people.example.ts.net` resolves to `100.x` (CGNAT), which counts as private. That is deliberate:
+the bridge runs on your machine, so an unrestricted request could reach your router, NAS or the
+services on this computer. There is no bridge flag to change it; the plugin must declare the
+`network:local` permission, you grant it at its high-risk warning, and you allow that host when
+asked about it as local. See [Permissions](permissions.md) and
+[`outbound`](bridge.md#outbound-and-what-it-is-for).
+
 **401 / socket closes with `unauthorized`** — the token the page holds is not the one in the token
 file, usually after `--rotate-token`. Paste the current one.
 

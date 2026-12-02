@@ -69,8 +69,18 @@ being down. The bridge is not a browser, so a request it makes is subject to no 
 That is more reach than the page has in one direction, and less in another: `outbound` reaches
 public addresses only. Loopback, private (RFC 1918, `fc00::/7`), link-local (including the cloud
 metadata address), shared/CGNAT and the other non-public ranges are refused in the resolver, so a
-DNS name that re-points at this machine or its network is refused too. It follows no redirects
-and uses no proxy. The check that matters is in front of it, in the plugin host, which asks the user about the concrete host before a
+DNS name that re-points at this machine or its network is refused too, with an error starting
+`not_public`. It follows no redirects and uses no proxy.
+
+The exception is a request carrying `allowLocal: true`, which reaches every address — loopback,
+RFC 1918, CGNAT (Tailscale's `100.x`), `fc00::/7`, link-local, all of it — by name or by literal.
+The host sends it only for a plugin holding [`network:local`](permissions.md), and only after
+asking the user about that host in words that say it is on this computer or their network. The
+bridge cannot check that itself: it knows the paired page, not which plugin inside the page is
+asking, so `allowLocal` is the host's word, the same trust the bridge already gives the page for
+every service. What the bridge guarantees is that the default stays closed and that opening it is
+one explicit field, made on a separate connection pool from public-only requests. Credential
+headers and redirects are refused or not followed exactly as for any other request. The check that matters is in front of it, in the plugin host, which asks the user about the concrete host before a
 plugin's first request to it and names the direction — *request data from* or *send data to* —
 along with the method, the URL, the headers and the body. A declared host in `plugin.json` is
 the plugin saying where it intends to go, not the user having agreed to it.
