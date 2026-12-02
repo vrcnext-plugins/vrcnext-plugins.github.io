@@ -173,6 +173,11 @@ services on this computer. There is no bridge flag to change it; the plugin must
 asked about it as local. See [Permissions](permissions.md) and
 [`outbound`](bridge.md#outbound-and-what-it-is-for).
 
+With the bridge stopped, plugin requests fall back to VRCNext's own `fetch`. A literal address or
+a conventionally local name is still refused there without `network:local`, but an ordinary
+domain that resolves to your network cannot be checked from the page — keep the bridge running if
+you rely on that rule.
+
 **401 / socket closes with `unauthorized`** — the token the page holds is not the one in the token
 file, usually after `--rotate-token`. Paste the current one.
 
